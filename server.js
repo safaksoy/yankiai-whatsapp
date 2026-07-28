@@ -1,78 +1,14 @@
-console.log("######## SERVER VERSION 2 ########");
-process.env.NODE_OPTIONS = '--input-type=commonjs';
 const express = require('express');
 const axios = require('axios');
 const OpenAI = require('openai');
 require('dotenv').config();
-
+const fixTurkishText = require("./src/utils/fixTurkishText");
+// === TÜRKÇE KARAKTER DÜZELTME FONKSİYONU ===
+console.log('✅ Türkçe karakter düzeltme fonksiyonu yüklendi');
 const app = express();
 app.use(express.json());
 
 console.log('✅ Kütüphaneler yüklendi');
-
-// === TÜRKÇE KARAKTER DÜZELTME FONKSİYONU ===
-function fixTurkishText(text) {
-  if (!text) return '';
-  
-  try {
-    // 1. Adım: Buffer ile Latin1'den UTF-8'e dönüştür
-    let fixed = Buffer.from(text, 'latin1').toString('utf8');
-    
-    // 2. Adım: Bozuk karakterleri düzelt
-    const charMap = {
-      'Ä±': 'ı',
-      'ÄŸ': 'ğ',
-      'Ã¼': 'ü',
-      'Ã§': 'ç',
-      'ÅŸ': 'ş',
-      'Ã¶': 'ö',
-      'Ä°': 'İ',
-      'Ãœ': 'Ü',
-      'Ã‡': 'Ç',
-      'Åž': 'Ş',
-      'Ã–': 'Ö',
-      'ÄŸ': 'ğ',
-      'Ä±': 'ı',
-      'Ã¢': 'â',
-      'Ã®': 'î',
-      'Ã»': 'û',
-      'â„¢': '™',
-      'â€š': '‚',
-      'â€ž': '„',
-      'â€¦': '…',
-      'â€ ': ' ',
-      'â€“': '–',
-      'â€”': '—',
-      'â€˜': '‘',
-      'â€™': '’',
-      'â€œ': '“',
-      'â€': '”',
-      'â€¢': '•',
-      'â–º': '►',
-      'â—': '◊'
-    };
-    
-    for (const [key, value] of Object.entries(charMap)) {
-      fixed = fixed.replace(new RegExp(key, 'g'), value);
-    }
-    
-    // 3. Adım: Kalan sorunlu karakterleri temizle
-    fixed = fixed.replace(/\?/g, '');
-    fixed = fixed.replace(/[^\x00-\x7F]/g, function(char) {
-      // Türkçe karakterleri koru
-      const turkishChars = 'ğüşıöçĞÜŞİÖÇ';
-      if (turkishChars.includes(char)) return char;
-      return '';
-    });
-    
-    return fixed.trim();
-  } catch (e) {
-    console.log('⚠️ Karakter dönüşüm hatası:', e.message);
-    return text;
-  }
-}
-
-console.log('✅ Türkçe karakter düzeltme fonksiyonu yüklendi');
 
 // === OpenAI istemcisi ===
 let openai;
